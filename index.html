@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .prog i.x{background:var(--line);border-color:var(--line);opacity:.6}
 .prog i.g{background:var(--g);border-color:var(--g)}.prog i.y{background:var(--y);border-color:var(--y)}.prog i.r{background:var(--r);border-color:var(--r)}
 </style>
-<header class="top"><div><h1>Pokerlie</h1><p id="sub">Daily poker: eight hands, five bots, same deal for everyone</p></div><div class="hr"><div class="prog" id="prog" aria-label="Today's hands"></div><button class="rules snd" id="snd" aria-pressed="true" aria-label="Sound"></button><button class="rules" id="archbtn">Archive</button><button class="rules" id="rules">Rules</button></div></header>
+<header class="top"><div><h1>Pokerlie</h1><p id="sub">Daily poker: eight hands, five bots, same deal for everyone</p></div><div class="hr"><div class="prog" id="prog" aria-label="Today's hands"></div><button class="rules snd" id="snd" aria-pressed="true" aria-label="Sound"></button><button class="rules" id="modesbtn">Modes</button><button class="rules" id="rules">Rules</button></div></header>
 
 <style>
 .intro{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px 56px;align-items:start}
@@ -71,8 +71,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <div><span class="cd s2"><i>♦</i></span><b>Get graded, not lucky</b><span>Each decision is rated by the coins it is expected to win against the bots actually at the table: Best +10, Close +5, Mistake −5. A bad beat can't ruin a good decision.</span></div>
       <div><span class="cd s3"><i>♣</i></span><b>Score and share</b><span>Your score is your decision points plus your final coins ÷ 20, so finishing with 2,000 coins adds 100 and busting adds 0. Share your colour grid without spoiling the cards.</span></div>
     </div>
-    <div class="cta"><button class="go" id="enter">Start today's deal</button><button class="go alt" id="prac2">Practice hand</button></div>
-    <p class="fine">Play coins only. No real money, no prizes, nothing to cash out. A new deal arrives at midnight.</p>
+    <div class="cta"><button class="go" id="enter">Start today's deal</button><button class="go alt" id="prac2">Practice hand</button><button class="go alt" id="more">More modes</button></div>
+    <p class="fine">Play coins only. No real money, no prizes, nothing to cash out. A new deal arrives at midnight. Pokerlie Pro ($5 one-time) adds the full archive, Unlimited and 1v1 matches.</p>
   </div>
   <div>
     <h3>Five of these twelve sit with you each day</h3>
@@ -89,7 +89,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .arch .lead{margin:12px 0 24px}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .day{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
-.dt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px}
+.dt .badge{flex:none}
 .dt b{font:700 20px Outfit,sans-serif}.dt span,.ds span{color:var(--mut);font-size:14px}
 .ds{display:flex;align-items:baseline;gap:8px;min-height:34px}
 .sc{font:700 30px/1 Outfit,sans-serif}
@@ -102,8 +103,43 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <h2>Archive</h2>
   <p class="lead muted">Play any past daily deal: same cards, same five bots as that day. Archive runs don't touch your streak, and your best score for each day is kept.</p>
   <div class="days" id="days"></div>
-  <p style="margin-top:24px"><button class="go alt" id="archback">Back to today</button></p>
+  <p style="margin-top:24px"><button class="go alt" id="archback">All modes</button></p>
 </section>
+
+<style>
+.badge{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
+.badge.tz{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.mdesc{margin:0;font-size:14px;color:var(--mut);min-height:40px}
+.probar{margin-top:20px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--acc) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:16px;padding:16px 18px}
+.probar b{display:block;font:700 19px Outfit,sans-serif}.probar span{color:var(--mut);font-size:14px}
+.day.lk{opacity:.8}
+.gs{display:grid;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+.gs p{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.gc{min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);font-size:13px;font-weight:600}
+.gc.on{border-color:var(--acc);color:var(--acc);background:var(--bg)}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.pay{position:fixed;inset:0;z-index:50;background:rgba(10,14,12,.55);display:grid;place-items:center;padding:16px}
+.pbox{background:var(--bg);color:var(--ink);border-radius:20px;max-width:460px;width:100%;padding:24px;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pbox h2{font-size:30px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.price b{font:700 44px/1 Outfit,sans-serif}.price span{color:var(--mut);font-size:14px}
+.pf{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+</style>
+<section class="arch" id="modes" hidden>
+  <h2>Modes</h2>
+  <p class="lead muted">The daily deal and practice are always free. Pro modes come with a free taste every day.</p>
+  <div class="days" id="mcards"></div>
+  <div id="prorow"></div>
+</section>
+<div class="pay" id="pay" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <h2 id="ptitle">Pokerlie Pro</h2>
+  <p class="muted" id="pwhy"></p>
+  <div class="price"><b>$5</b><span>one-time, yours to keep · ₹449 in India</span></div>
+  <ul class="pf"><li><b>Full archive:</b> every past daily deal</li><li><b>Unlimited:</b> random days and endless tables, as many as you like</li><li><b>1v1 mystery matches:</b> no daily limit</li></ul>
+  <div class="row"><button class="go" disabled>Pay ₹449 with UPI or card</button><button class="go alt" disabled>Pay $5 (international)</button></div>
+  <p class="muted">Payments open soon. Until then, free players get the last 3 archive days, 1 Unlimited run and 1 1v1 match every day.</p>
+  <p><button class="lnk" id="pclose">Maybe later</button></p>
+</div></div>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:8px 28px;max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;align-items:start}
@@ -477,34 +513,49 @@ const save=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
 const keyOf=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,dateOf=n=>new Date(2026,10,20+n); // Daily #1 = 21 Nov 2026
 const today=new Date(),dk=keyOf(today);
 const dayNo=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-dateOf(1))/864e5)+1;
-const PRO_LOCK=false; // flip on once payments exist: archive becomes Pro-only
-let shownNb=0,store=load(),g=null,practice=false,decs=[],acts=[],log=[],busy=false,review=null,startStacks=null;
+const PRICE_USD='$5',PRICE_INR='₹449',FREE_ARCH=3,DUEL_MAX=20,GUESS_BONUS=50;
+let shownNb=0,store=load(),g=null,practice=false,decs=[],acts=[],log=[],busy=false,review=null,startStacks=null,gpick=null;
 const TURN=30000,AUTO=20000;let heroLeft=null,autoLeft=null,autoPaused=false,touts=[],lastT=Date.now();
 if(!store.runs)store={streak:0,last:'',runs:{}};
-const fresh=n=>({n,hs:{R:0,D:0},key:keyOf(dateOf(n)),results:[],stacks:Array(6).fill(STACK),over:false,end:'',best:null});
-function getRun(n){const k=keyOf(dateOf(n));let r=store.runs[k];if(!r||!Array.isArray(r.stacks))r=store.runs[k]=fresh(n);r.n=n;if(!r.hs)r.hs={R:0,D:0};return r}
-let run=getRun(dayNo),LU=lineup('d'+run.key);
-function setRun(n){run=getRun(n);LU=lineup('d'+run.key);g=null;review=null;practice=false}
-const isToday=()=>run.n===dayNo;
-const results=()=>run.results;
-const doneOf=r=>r.over||r.results.length>=NH;
+// Pro is set by the payment flow once it exists (verified by the server, not here)
+const isPro=()=>{try{return localStorage.getItem('pokerlie-pro')==='1'}catch(e){return false}};
+function taste(){if(!store.taste||store.taste.day!==dk)store.taste={day:dk,unl:0,duel:0};return store.taste}
+const fresh=n=>({kind:'daily',n,hs:{R:0,D:0},key:keyOf(dateOf(n)),results:[],stacks:Array(6).fill(STACK),over:false,end:'',best:null});
+function getRun(n){const k=keyOf(dateOf(n));let r=store.runs[k];if(!r||!Array.isArray(r.stacks))r=store.runs[k]=fresh(n);r.n=n;r.kind='daily';if(!r.hs)r.hs={R:0,D:0};return r}
+const seedOf=r=>r.kind==='daily'?'d'+r.key:r.key;
+let run=null,LU=null;
+function useRun(r){run=r;LU=r.kind==='marathon'?{styles:r.styles,names:r.names}:r.kind==='duel'?{styles:Array(5).fill(r.style),names:['','',r.name,'','']}:lineup(seedOf(r));g=null;review=null;practice=false;autoLeft=null;heroLeft=null}
+function setRun(n){useRun(getRun(n))}
+setRun(dayNo);
+const K=()=>run.kind;
+const isDay=()=>K()==='daily'||K()==='random';
+const isToday=()=>K()==='daily'&&run.n===dayNo;
+const results=()=>run.results||[];
+const doneOf=r=>!!(r&&(r.over||((r.kind==='daily'||r.kind==='random')&&r.results.length>=NH)));
 const dayDone=()=>doneOf(run);
 const scoreOf=r=>r.results.reduce((a,x)=>a+x.pts,0)+Math.round(C(r.stacks[0])/20);
 const stackBonus=()=>Math.round(C(run.stacks[0])/20);
 const dayPts=()=>run.results.reduce((a,x)=>a+x.pts,0);
 const dLabel=n=>dateOf(n).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 const showStyles=()=>practice?g&&g.done:dayDone();
+const handNo=()=>isDay()?results().length:run.hand;
+
+function newRandom(){return store.rand={kind:'random',key:'rand-'+Date.now().toString(36),hs:{R:0,D:0},results:[],stacks:Array(6).fill(STACK),over:false,end:'',best:null}}
+function newMarathon(){const key='mar-'+Date.now().toString(36),lu=lineup(key);return store.mara={kind:'marathon',key,hs:{R:0,D:0},hand:0,stacks:Array(6).fill(STACK),styles:lu.styles,names:lu.names,peak:STACK,pts:0,b:0,c:0,m:0,over:false,end:''}}
+function newDuel(){const key='duel-'+Date.now().toString(36),rr=mul(hs(key)),ks=Object.keys(STY);
+  return store.duel={kind:'duel',key,style:ks[Math.floor(rr()*ks.length)],name:NAMES[Math.floor(rr()*NAMES.length)],hs:{R:0,D:0},hand:0,stacks:[STACK,0,0,STACK,0,0],pts:0,b:0,c:0,m:0,guess:null,bonus:0,over:false,end:''}}
 
 function newHand(prac){
   practice=prac;review=null;decs=[];acts=Array(6).fill(null);log=[];busy=false;shownNb=0;heroLeft=null;autoLeft=null;autoPaused=false;touts=[];
   if(prac){const s='p'+Date.now()+Math.random();g=dealHand(s,0,Math.floor(Math.random()*6),true,lineup(s),null)}
-  else{const i=results().length;g=dealHand('d'+run.key,i,(hs(run.key)+i)%6,true,LU,run.stacks,run.hs)}
+  else if(K()==='marathon'){const i=run.hand;g=dealHand(run.key,i,(hs(run.key)+i)%6,true,LU,run.stacks,run.hs)}
+  else if(K()==='duel'){const i=run.hand;g=dealHand(run.key,i,i%2?3:0,true,LU,run.stacks,run.hs)}
+  else{const i=results().length;g=dealHand(seedOf(run),i,(hs(run.key)+i)%6,true,LU,run.stacks,run.hs)}
   startStacks=g.p.map(P=>P.stack+P.total);
   SND.shuffle();
   log.push({sh:'Preflop'});
   render();step();
 }
-
 const you=t=>t.replace(/^(folds|checks|calls|bets|raises)/,m=>m.slice(0,-1));
 function doAct(a){
   const i=g.cur,P=g.p[i],tc=Math.min(g.curBet-P.bet,P.stack),cb=g.curBet,st=g.street;
@@ -523,7 +574,6 @@ function doAct(a){
     g.won.forEach((w,j)=>{if(w>0){const p=g.p[j];log.push({who:p.nm,txt:`${j?'wins':'win'} ${bb(w)}`+(g.sd?' with '+HN[cat(ev(p.hole.concat(g.board)))]:'')})}});
   }
 }
-
 function step(){
   if(g.done)return endHand();
   if(g.p[0].fold){while(!g.done)doAct(choose(g,g.cur,mul(hs(g.seed+'A'+g.hist.length))));return endHand()}
@@ -531,7 +581,6 @@ function step(){
   if(g.cur===0){heroLeft=TURN;SND.turn(g.hist.length?.25:.75);return}
   setTimeout(()=>{doAct(choose(g,g.cur,mul(hs(g.seed+'A'+g.hist.length))));step()},g.p[0].allin?380:560);
 }
-
 function timeout(){
   heroLeft=null;const o=heroOpts(g),a=o.find(x=>x.l==='Check')||o.find(x=>x.t==='f');
   touts.push({street:g.street,act:a.t==='f'?'folded':'checked'});
@@ -539,7 +588,7 @@ function timeout(){
 }
 function tick(){
   const now=Date.now(),dt=Math.min(1000,now-lastT);lastT=now;
-  if(!g||$('game').hidden)return;
+  if(!g||$('game').hidden||!$('pay').hidden)return;
   if(heroLeft!=null&&!busy&&!g.done&&g.cur===0){
     heroLeft-=dt;const bar=$('tbar'),ts=$('tsec');
     if(bar){bar.style.width=Math.max(0,heroLeft/TURN*100)+'%';bar.classList.toggle('low',heroLeft<10000)}
@@ -564,58 +613,77 @@ function hero(k){
     busy=false;doAct(o[k]);step();
   },30);
 }
-
+function finishMara(){const b=store.maraBest||{hands:0,peak:0};store.maraBest={hands:Math.max(b.hands,run.hand),peak:Math.max(b.peak,run.peak)}}
+function finishDuel(){run.bonus=run.guess===run.style?GUESS_BONUS:0;const R=store.duelRec||{w:0,l:0,d:0,g:0};
+  R[run.end==='won'?'w':run.end==='lost'?'l':'d']++;if(run.bonus)R.g++;store.duelRec=R}
 function endHand(){
   const net=C(g.p[0].stack-startStacks[0]),pts=decs.reduce((a,d)=>a+PTS[d.gr],0);
   const acc=decs.length?decs.reduce((a,d)=>a+(d.gr==='g'?1:d.gr==='y'?.5:0),0)/decs.length:1;
   const col=acc>=.85?'g':acc>=.55?'y':'r',cnt=k=>decs.filter(d=>d.gr===k).length;
-  review={net,pts,acc,col,decs,touts};
-  if(!practice&&!(run.over||run.results.length+1>=NH)&&g.p[0].stack>0&&g.p.slice(1).some(P=>P.stack>0)){autoLeft=AUTO;autoPaused=false}
+  review={net,pts,acc,col,decs,touts,newbots:[]};
   if(!practice){
-    run.results.push({net,pts,col,b:cnt('g'),c:cnt('y'),m:cnt('r')});
-    run.stacks=g.p.map(P=>P.stack);run.hs=g.hs;
-    if(run.stacks[0]<=0){run.over=true;run.end='bust'}
-    else if(run.stacks.slice(1).every(s=>s<=0)){run.over=true;run.end='cleared'}
-    if(dayDone())run.best=Math.max(run.best??-1e9,scoreOf(run));
-    if(dayDone()&&isToday()){const y=new Date(today);y.setDate(y.getDate()-1);const yk=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;
-      if(store.last!==dk){store.streak=store.last===yk?(store.streak||0)+1:1;store.last=dk}}
+    run.stacks=g.p.map(P=>P.stack);run.hs=g.hs;const me=run.stacks[0];
+    if(isDay()){
+      run.results.push({net,pts,col,b:cnt('g'),c:cnt('y'),m:cnt('r')});
+      if(me<=0){run.over=true;run.end='bust'}
+      else if(run.stacks.slice(1).every(s=>s<=0)){run.over=true;run.end='cleared'}
+      if(dayDone()){run.best=Math.max(run.best??-1e9,scoreOf(run));if(K()==='random')store.randBest=Math.max(store.randBest??-1e9,scoreOf(run))}
+      if(dayDone()&&isToday()){const y=new Date(today);y.setDate(y.getDate()-1);const yk=keyOf(y);
+        if(store.last!==dk){store.streak=store.last===yk?(store.streak||0)+1:1;store.last=dk}}
+    }else{
+      run.hand++;run.pts+=pts;run.b+=cnt('g');run.c+=cnt('y');run.m+=cnt('r');
+      if(K()==='marathon'){
+        run.peak=Math.max(run.peak,me);
+        if(me<=0){run.over=true;run.end='bust';finishMara()}
+        else for(let i=1;i<6;i++)if(run.stacks[i]<=0){ // a fresh bot takes the empty seat
+          const rr=mul(hs(run.key+'S'+run.hand+'#'+i)),pool=Object.keys(STY).filter(s=>!run.styles.includes(s)),nm=NAMES.filter(n=>!run.names.includes(n));
+          run.styles[i-1]=pool[Math.floor(rr()*pool.length)];run.names[i-1]=nm[Math.floor(rr()*nm.length)];run.stacks[i]=STACK;review.newbots.push(run.names[i-1]);
+        }
+      }else{
+        const them=run.stacks[3];
+        if(me<=0||them<=0||run.hand>=DUEL_MAX){run.over=true;run.end=me>them?'won':me<them?'lost':'draw';finishDuel()}
+      }
+    }
+    if(!doneOf(run)){autoLeft=AUTO;autoPaused=false}
     save(store);
   }
   render();
 }
 
 function render(){renderTop();renderTable();renderBar();renderLog();renderSide()}
-
 function progHTML(cur){
+  if(!isDay())return '';
   const r=results();
   return Array.from({length:NH},(_,i)=>`<i class="${r[i]?r[i].col:run.over?'x':''} ${i===cur?'now':''}" title="Hand ${i+1}"></i>`).join('');
 }
 function renderTop(){
-  const r=results(),n=Math.min(r.length+(review||dayDone()?0:1),NH);
-  $('prog').innerHTML=progHTML(practice||dayDone()||review?-1:r.length);
-  $('sub').textContent=practice?'Practice hand · not scored · fresh 2,000 coins':`${isToday()?'':'Archive · '}Daily #${run.n} · Hand ${n} of ${NH} · your stack ${bb(dayDone()||review?run.stacks[0]:startStacks[0])} coins`;
+  const live=!(review||dayDone()),st=live&&startStacks?startStacks[0]:run.stacks[0];
+  if(practice){$('prog').innerHTML='';$('sub').textContent='Practice hand · not scored · fresh 2,000 coins';return}
+  $('prog').innerHTML=progHTML(live?results().length:-1);
+  if(K()==='marathon'){$('sub').textContent=`Unlimited · Endless table · hand ${run.hand+(live?1:0)} · your stack ${bb(st)} coins`;return}
+  if(K()==='duel'){$('sub').textContent=`1v1 vs ${run.name} · hand ${Math.min(run.hand+(live?1:0),DUEL_MAX)} of ${DUEL_MAX} · you ${bb(st)} · ${run.name} ${bb(live&&startStacks?startStacks[3]:run.stacks[3])}`;return}
+  const n=Math.min(results().length+(live?1:0),NH),lbl=K()==='random'?'Unlimited · Random day':`${isToday()?'':'Archive · '}Daily #${run.n}`;
+  $('sub').textContent=`${lbl} · Hand ${n} of ${NH} · your stack ${bb(st)} coins`;
 }
-
 function renderTable(){
-  const m=matchMedia('(max-width:600px)').matches,PS=m?POSM:POS;
+  const m=matchMedia('(max-width:600px)').matches,PS=m?POSM:POS,duel=!practice&&K()==='duel';
   const toward=(p,f)=>[p[0]+(50-p[0])*f,p[1]+(50-p[1])*f];
   let h='<div class="felt"></div>';
   const nb=g.done?(g.sd?5:NB[g.street]):NB[g.street];
   h+=`<div class="mid"><div class="pot"><span class="coin"></span>Pot ${bb(pot(g))}</div><div class="bd">${g.board.slice(0,nb).map((c,j)=>card(c,j>=shownNb?'in':'')).join('')}${'<span class="slot"></span>'.repeat(5-nb)}</div></div>`;
   g.p.forEach((P,i)=>{
     const [x,y]=PS[i];
-    if(P.out){h+=`<div class="seat out" style="left:${x}%;top:${y}%"><div class="pl"><span class="av" style="--c:${COL[i]}">${esc(P.nm[0])}</span><span><div class="nm">${esc(P.nm)}</div><div class="stk">Busted</div></span></div>${showStyles()?`<span class="tag">${esc(STY[P.st].name)}</span>`:''}</div>`;return}
+    if(P.out){if(duel)return;h+=`<div class="seat out" style="left:${x}%;top:${y}%"><div class="pl"><span class="av" style="--c:${COL[i]}">${esc(P.nm[0])}</span><span><div class="nm">${esc(P.nm)}</div><div class="stk">Busted</div></span></div>${showStyles()?`<span class="tag">${esc(STY[P.st].name)}</span>`:''}</div>`;return}
     const show=i===0||(g.done&&g.sd&&!P.fold);
     const cls=['seat',i===0?'hero':'',P.fold?'fold':'',!g.done&&g.cur===i?'turn':'',g.done&&g.won[i]>0?'win':''].join(' ');
     const a=acts[i],tag=i&&showStyles()?`<span class="tag">${esc(STY[P.st].name)}</span>`:a?`<span class="bub ${a.t==='r'?'r':''}">${esc(a.txt)}</span>`:'';
     const cards=show?P.hole.map(c=>card(c)).join(''):P.fold&&g.done?'':'<span class="cd bk"></span><span class="cd bk"></span>';
     h+=`<div class="${cls}" style="left:${x}%;top:${y}%"><div class="hc">${cards}</div><div class="pl"><span class="av" style="--c:${COL[i]}">${esc(P.nm[0])}</span><span><div class="nm">${esc(P.nm)}</div><div class="stk"><span class="coin"></span>${bb(P.stack)}</div></span></div>${tag}</div>`;
     if(P.bet>0&&!g.done){const [bx,by]=toward(PS[i],m?(i===0||i===3?.42:.56):.4);h+=`<div class="chip" style="left:${bx}%;top:${by}%">${bb(P.bet)}</div>`}
-    if(i===g.btn){const [dx,dy]=toward(PS[i],m?.3:.22);h+=`<div class="dbtn" style="left:${dx+(i===0||i===3?9:0)}%;top:${dy}%">D</div>`}
+    if(i===g.btn){const [dx,dy]=toward(PS[i],m?.3:.22);h+=`<div class="dbtn" style="left:${dx+(i===0?(m?21:15):i===3?9:0)}%;top:${dy}%">D</div>`}
   });
   $('tbl').innerHTML=h;shownNb=nb;
 }
-
 function renderBar(){
   const b=$('bar');
   if(g.done){b.innerHTML=`<span class="st">Hand over. Review it ${matchMedia('(max-width:900px)').matches?'below':'on the right'}.</span>`;return}
@@ -624,72 +692,130 @@ function renderBar(){
   const left=heroLeft??TURN;
   b.innerHTML=`<div class="tmr"><div class="tt"><i id="tbar" class="${left<10000?'low':''}" style="width:${Math.max(0,left/TURN*100)}%"></i></div><span id="tsec">${Math.max(0,Math.ceil(left/1000))}s</span></div>`+heroOpts(g).map((o,k)=>`<button data-k="${k}" class="${o.t==='c'?'call':o.t==='r'?(o.l.startsWith('All')?'allin':'raise'):''}">${esc(o.l)}</button>`).join('');
 }
-
 function renderLog(){
   $('log').innerHTML=log.map(e=>e.sh?`<span class="sh">${e.sh}${e.cards?' '+mc(e.cards):''}</span>`:`<span><b>${esc(e.who)}</b> ${esc(e.txt)}</span>`).join('');
 }
-
 function botsHTML(stacks,reveal){
-  return `<div class="opp">${[1,2,3,4,5].map(i=>{const P=g.p[i],s=stacks[i];
+  return `<div class="opp">${[1,2,3,4,5].filter(i=>!g.p[i].out||stacks[i]>0||K()!=='duel').map(i=>{const P=g.p[i],s=stacks[i];
     return `<div><span class="av" style="--c:${COL[i]}">${esc(P.nm[0])}</span><span><b>${esc(P.nm)}</b> ${reveal?'was '+esc(STY[P.st].name)+' · ':''}${s>0?`<span class="coin"></span>${bb(s)}`:'busted'}</span><em>${reveal?esc(STY[P.st].blurb):'Style revealed after the last hand.'}</em></div>`}).join('')}</div>`;
 }
-
+const HR='<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">';
 function summaryHTML(){
-  const r=results(),pts=dayPts(),bonus=stackBonus(),tot=pts+bonus,fin=C(run.stacks[0]);
+  if(K()==='marathon'){const B=store.maraBest||{hands:0,peak:0};
+    return `<h2>${run.end==='bust'?`Busted after ${run.hand} hand${run.hand===1?'':'s'}`:`Cashed out with ${fmt(C(run.stacks[0]))} coins`}</h2>
+    <div class="kv"><div><b>${run.hand}</b><span>hands played</span></div><div><b>${fmt(C(run.peak))}</b><span>peak coins</span></div><div><b>${run.pts}</b><span>decision points</span></div></div>
+    <p class="muted">${run.b} Best · ${run.c} Close · ${run.m} Mistake${run.m===1?'':'s'} · record ${B.hands} hands, peak ${fmt(C(B.peak))} coins</p>
+    <div class="row"><button class="go" id="newmara">New endless table</button><button class="go alt" id="tomodes">All modes</button></div>`}
+  if(K()==='duel'){const R=store.duelRec||{w:0,l:0,d:0,g:0},right=run.guess===run.style;
+    return `<h2>${run.end==='won'?`You beat ${esc(run.name)}`:run.end==='lost'?`${esc(run.name)} beat you`:'A draw'}</h2>
+    <p>${esc(run.name)} was <b>${esc(STY[run.style].name)}</b>. ${run.guess?`You guessed ${esc(STY[run.guess].name)}: ${right?`right, +${GUESS_BONUS} points.`:'wrong, no bonus.'}`:'You made no guess.'}</p>
+    <div class="big">${run.pts+run.bonus}<small> points</small></div>
+    <div class="kv"><div><b>${run.pts}</b><span>decision points</span></div><div><b>+${run.bonus}</b><span>guess bonus</span></div><div><b>${run.hand}</b><span>hands</span></div></div>
+    <p class="muted">Your 1v1 record: ${R.w} won · ${R.l} lost${R.d?` · ${R.d} drawn`:''} · ${R.g} correct guess${R.g===1?'':'es'}</p>
+    <div class="row"><button class="go" id="newduel">New 1v1 match</button><button class="go alt" id="tomodes">All modes</button></div>`}
+  const r=results(),pts=dayPts(),bonus=stackBonus(),tot=pts+bonus,fin=C(run.stacks[0]),rnd=K()==='random';
   const B=r.reduce((a,x)=>a+x.b,0),Cl=r.reduce((a,x)=>a+x.c,0),M=r.reduce((a,x)=>a+x.m,0);
-  const head=run.end==='bust'?`Busted on hand ${r.length}`:run.end==='cleared'?'You cleared the table':`Daily #${run.n} complete`;
+  const head=run.end==='bust'?`Busted on hand ${r.length}`:run.end==='cleared'?'You cleared the table':rnd?'Random day complete':`Daily #${run.n} complete`;
   const grid=Array.from({length:NH},(_,i)=>r[i]?({g:'🟩',y:'🟨',r:'🟥'})[r[i].col]:'⬛').join('');
-  const share=`Pokerlie #${run.n}${isToday()?'':' (archive)'}\nScore ${tot} · ${fmt(fin)} coins${run.end==='bust'?' · busted':''}\n${grid}`;
+  const share=`Pokerlie ${rnd?'Unlimited':'#'+run.n}${isToday()||rnd?'':' (archive)'}\nScore ${tot} · ${fmt(fin)} coins${run.end==='bust'?' · busted':''}\n${grid}`;
   const mid=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1),left=Math.max(0,mid-new Date()),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
+  const btns=rnd?'<button class="go" id="newrand">New random day</button><button class="go alt" id="tomodes">All modes</button>':isToday()?'<button class="go" id="tomodes">More modes</button>':'<button class="go" id="toarch">Back to archive</button>';
   return `<h2>${head}</h2><div class="big">${tot}<small> points</small></div>
   <div class="kv"><div><b>${pts}</b><span>decision points</span></div><div><b>+${bonus}</b><span>stack bonus</span></div><div><b>${fmt(fin)}</b><span>final coins</span></div></div>
-  <p class="muted">${B} Best · ${Cl} Close · ${M} Mistake${M===1?'':'s'}${isToday()?` · ${store.streak||1} day streak`:` · best ${run.best??tot}`}</p>
+  <p class="muted">${B} Best · ${Cl} Close · ${M} Mistake${M===1?'':'s'}${isToday()?` · ${store.streak||1} day streak`:rnd?` · best random day ${store.randBest??tot}`:` · best ${run.best??tot}`}</p>
   <div class="grid10">${Array.from({length:NH},(_,i)=>`<i class="${r[i]?r[i].col:'x'}"></i>`).join('')}</div>
-  <pre id="share">${esc(share)}</pre><div class="row"><button class="go alt" id="copy">Copy result</button>${isToday()?(practice?'':'<button class="go" id="prac">Practice hand</button>'):'<button class="go" id="toarch">Back to archive</button>'}</div>
-  <p class="muted">${isToday()?`Next daily deal in ${hh}h ${mm}m.`:`<button class="lnk" id="totoday">Go to today's deal</button>`}</p>`;
+  <pre id="share">${esc(share)}</pre><div class="row"><button class="go alt" id="copy">Copy result</button>${btns}</div>
+  <p class="muted">${isToday()?`Next daily deal in ${hh}h ${mm}m.`:rnd?'':`<button class="lnk" id="totoday">Go to today's deal</button>`}</p>`;
 }
-
+function guessHTML(){
+  if(practice||K()!=='duel'||run.over)return '';
+  if(run.guess)return `<p class="muted">Your guess: <b>${esc(STY[run.guess].name)}</b>. Revealed when the match ends.</p>`;
+  return `<div class="gs"><p><b>Guess ${esc(run.name)}'s style</b> for +${GUESS_BONUS} points. One guess, any time before the match ends.</p>
+  <div class="chips">${Object.keys(STY).map(k=>`<button class="gc ${gpick===k?'on':''}" data-g="${k}">${esc(STY[k].name)}</button>`).join('')}</div>
+  <button class="go alt" id="glock" ${gpick?'':'disabled'}>Lock in guess</button></div>`;
+}
+function nextHTML(){
+  if(practice)return '<button class="go" id="prac">Another practice hand</button>';
+  if(doneOf(run))return '';
+  return `<div class="row"><button class="go" id="next">${autoLeft!=null?`Next hand in ${Math.ceil(autoLeft/1000)}s`:'Next hand'}</button><button class="go alt" id="apause">${autoPaused?'Resume':'Pause'}</button>${K()==='marathon'?'<button class="go alt" id="cashout">Cash out</button>':''}</div>`;
+}
 function reviewHTML(){
   const R=review,dec=R.decs.map(d=>`<div class="dec"><div class="dh"><span>${STN[d.street]}${d.board.length?' '+mc(d.board):''}</span><em class="v ${d.gr}">${VERD[d.gr]} ${PTS[d.gr]>0?'+':'−'}${Math.abs(PTS[d.gr])}</em></div>
     <ul class="evs">${d.opts.map((l,j)=>`<li class="${j===d.best?'best':''} ${j===d.k?'me':''}"><span>${esc(l)}${j===d.k?' (you)':''}</span><b>${sgn(C(d.evs[j]))}</b></li>`).join('')}</ul></div>`).join('');
-  const stacks=g.p.map(P=>P.stack),nxt=!practice&&!dayDone();
-  return `<div><p class="muted">${practice?'Practice hand':`${isToday()?'':'Archive · '}Hand ${results().length} of ${NH}`}</p><div class="res ${R.net>0?'up':R.net<0?'dn':''}">${R.net>0?'You won':R.net<0?'You lost':'You broke even'} ${R.net?fmt(Math.abs(R.net))+' coins':''}</div></div>
+  const stacks=g.p.map(P=>P.stack),where=practice?'Practice hand':K()==='marathon'?`Endless table · hand ${run.hand}`:K()==='duel'?`1v1 · hand ${run.hand} of ${DUEL_MAX}`:`${K()==='random'?'Random day · ':isToday()?'':'Archive · '}Hand ${results().length} of ${NH}`;
+  return `<div><p class="muted">${where}</p><div class="res ${R.net>0?'up':R.net<0?'dn':''}">${R.net>0?'You won':R.net<0?'You lost':'You broke even'} ${R.net?fmt(Math.abs(R.net))+' coins':''}</div></div>
   <div class="kv"><div><b>${R.pts>0?'+':''}${R.pts}</b><span>points this hand</span></div><div><b>${R.decs.length}</b><span>decisions</span></div><div><b>${bb(stacks[0])}</b><span>your coins</span></div></div>
+  ${R.newbots.length?`<p class="muted">${R.newbots.map(esc).join(' and ')} sat down with 2,000 coins after a bot went broke.</p>`:''}
+  ${nextHTML()}
+  ${guessHTML()}
   ${readHTML()}
   ${R.touts.map(t=>`<p class="muted">You ran out of time on the ${STN[t.street].toLowerCase()}, so the game ${t.act} for you. Not graded.</p>`).join('')}
   ${R.decs.length?`<h3>Your decisions</h3><p class="muted">Expected coins from each option at that moment, against these exact bots. Best +10, Close +5, Mistake −5.</p>${dec}`:'<p class="muted">You had no decision this hand.</p>'}
-  ${practice?`<h3>Who you were up against</h3>${botsHTML(stacks,true)}`:''}
-  ${practice?'<button class="go" id="prac">Another practice hand</button>':nxt?`<div class="row"><button class="go" id="next">${autoLeft!=null?`Next hand in ${Math.ceil(autoLeft/1000)}s`:'Next hand'}</button><button class="go alt" id="apause">${autoPaused?'Resume':'Pause'}</button></div>`:''}`;
+  ${practice?`<h3>Who you were up against</h3>${botsHTML(stacks,true)}`:''}`;
 }
-
-function renderSide(){
-  let h='';
-  if(review)h+=reviewHTML();
-  else h+=`<div><p class="muted">${practice?'Practice hand':`Hand ${results().length+1} of ${NH}`}</p><h2>Read the table</h2></div>
+function playHTML(){
+  if(practice)return `<div><p class="muted">Practice hand</p><h2>Read the table</h2></div>${readHTML()}<p>A one-off hand with fresh stacks and a random lineup. Styles are revealed when it ends.</p>`;
+  if(K()==='marathon')return `<div><p class="muted">Unlimited · Endless table</p><h2>How long can you last?</h2></div>
+    <div class="kv"><div><b>${run.hand}</b><span>hands played</span></div><div><b>${fmt(C(run.peak))}</b><span>peak coins</span></div><div><b>${run.pts}</b><span>decision points</span></div></div>
+    ${readHTML()}<p>Hand after hand at one table. When a bot goes broke, a new one sits down. Bust and the session ends, or cash out between hands to bank your stack. Styles are revealed when the session ends.</p>`;
+  if(K()==='duel')return `<div><p class="muted">1v1 · hand ${run.hand+1} of ${DUEL_MAX}</p><h2>Mystery match vs ${esc(run.name)}</h2></div>
+    ${readHTML()}<p>Heads-up until one of you is broke, or ${DUEL_MAX} hands. Whoever has more coins then wins.</p>${guessHTML()}`;
+  return `<div><p class="muted">${K()==='random'?'Random day · ':''}Hand ${results().length+1} of ${NH}</p><h2>Read the table</h2></div>
   ${readHTML()}
-  <p>${practice?'A one-off hand with fresh stacks and a random lineup. Styles are revealed when it ends.':'The same five bots play all eight hands and every stack carries over. Their styles are revealed after the last hand. Lose all your coins and your day is over.'}</p>
+  <p>The same five bots play all eight hands and every stack carries over. Their styles are revealed after the last hand. Lose all your coins and your day is over.</p>
   <details><summary>How scoring works</summary><p>Every decision is graded by expected coins against the bots at the table: Best +10, Close +5, Mistake −5. At the end of the day, your final coins ÷ 20 are added (2,000 coins = 100 points). Bust and the bonus is 0.</p></details>`;
-  if(dayDone()&&!practice)h+=`<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">`+summaryHTML();
-  else if(dayDone()&&practice&&review)h+=`<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">`+summaryHTML();
+}
+function renderSide(){
+  let h=review?reviewHTML():playHTML();
+  if(!practice&&doneOf(run))h+=HR+summaryHTML();
+  else if(practice&&review&&K()==='daily'&&dayDone())h+=HR+summaryHTML();
   $('side').innerHTML=h;
 }
+function cashOut(){if(K()!=='marathon'||run.over||(g&&!g.done))return;run.over=true;run.end='cashout';finishMara();autoLeft=null;save(store);render()}
 
-function arch(show){
-  $('arch').hidden=!show;if(!show)return;
-  $('intro').hidden=true;$('game').hidden=true;scrollTo(0,0);
+// ---- screens, modes and Pro ----
+const SCREENS=['intro','arch','modes','game'];
+function show(s){SCREENS.forEach(x=>$(x).hidden=x!==s);scrollTo(0,0)}
+function playRun(r){useRun(r);show('game');newHand(false)}
+function allow(k,why){if(isPro())return true;const t=taste();if(t[k]<1){t[k]++;save(store);return true}openPay(why);return false}
+function startRandom(){const r=store.rand;if(r&&!doneOf(r)&&r.results.length)return playRun(r);if(allow('unl',"You've used today's free Unlimited run."))playRun(newRandom())}
+function startMara(){const r=store.mara;if(r&&!r.over&&r.hand)return playRun(r);if(allow('unl',"You've used today's free Unlimited run."))playRun(newMarathon())}
+function startDuel(){const r=store.duel;if(r&&!r.over&&r.hand)return playRun(r);if(allow('duel',"You've used today's free 1v1 match."))playRun(newDuel())}
+function openPay(why){$('pwhy').textContent=why||'Unlock everything in Pokerlie.';$('pay').hidden=false;$('pclose').focus()}
+function closePay(){$('pay').hidden=true}
+function modes(){
+  show('modes');$('prog').innerHTML='';$('sub').textContent='All modes';
+  const t=taste(),pro=isPro(),R=store.duelRec||{w:0,l:0,d:0,g:0},M=store.maraBest,T=getRun(dayNo);
+  const left=(k)=>pro?'Pro':`${Math.max(0,1-t[k])} free today`;
+  const rr=store.rand,mr=store.mara,dr=store.duel;
+  const cards=[
+    ['Daily deal',`Daily #${dayNo}`,doneOf(T)?'Done today':T.results.length?`Hand ${T.results.length+1} of ${NH}`:'8 hands, same for everyone','Free',doneOf(T)?"See today's result":T.results.length?'Continue':'Play','daily'],
+    ['Practice hand','One hand','Fresh stacks, random bots, styles shown after','Free','Play','prac'],
+    ['Archive',`${dayNo-1} past deals`,`Last ${FREE_ARCH} days free, the rest with Pro`,pro?'Pro':`${FREE_ARCH} days free`,'Open','arch'],
+    ['Random day','Unlimited',rr&&!doneOf(rr)&&rr.results.length?`In progress · hand ${rr.results.length+1} of ${NH}`:`A fresh 8-hand day with new bots${store.randBest!=null?` · best ${store.randBest}`:''}`,left('unl'),rr&&!doneOf(rr)&&rr.results.length?'Continue':'Play','rand'],
+    ['Endless table','Unlimited',mr&&!mr.over&&mr.hand?`In progress · hand ${mr.hand+1} · ${fmt(C(mr.stacks[0]))} coins`:`Play until you bust or cash out${M?` · record ${M.hands} hands`:''}`,left('unl'),mr&&!mr.over&&mr.hand?'Continue':'Play','mara'],
+    ['1v1 mystery match','Heads-up',dr&&!dr.over&&dr.hand?`In progress vs ${esc(dr.name)} · hand ${dr.hand+1}`:`Beat a hidden bot and guess its style · ${R.w}–${R.l}`,left('duel'),dr&&!dr.over&&dr.hand?'Continue':'Play','duel']];
+  $('mcards').innerHTML=cards.map(([n,s,d,b,btn,id])=>`<div class="day"><div class="dt"><b>${n}</b><span class="badge ${b==='Free'||b==='Pro'?'':'tz'}">${b}</span></div><div class="ds"><span>${s}</span></div><p class="mdesc">${d}</p><button class="go ${id==='daily'?'':'alt'}" data-m="${id}">${btn}</button></div>`).join('');
+  $('prorow').innerHTML=pro?'<p class="muted">You have Pokerlie Pro. Thanks for supporting the game.</p>':`<div class="probar"><div><b>Pokerlie Pro · ${PRICE_USD} one-time</b><span>${PRICE_INR} in India. Full archive, unlimited random days and endless tables, unlimited 1v1.</span></div><button class="go" id="getpro">Get Pro</button></div>`;
+}
+
+function arch(showIt){
+  if(!showIt){$('arch').hidden=true;return}
+  show('arch');
   const days=[];for(let n=dayNo-1;n>=1;n--)days.push(n);
   $('sub').textContent=`Archive · ${days.length} past deal${days.length===1?'':'s'}`;
   $('prog').innerHTML='';
-  $('days').innerHTML=days.length?days.map(n=>{const r=store.runs[keyOf(dateOf(n))],d=r&&doneOf(r),ip=r&&!d&&r.results.length;
+  $('days').innerHTML=days.length?days.map(n=>{const r=store.runs[keyOf(dateOf(n))],d=r&&doneOf(r),ip=r&&!d&&r.results.length,lock=!isPro()&&n<dayNo-FREE_ARCH;
     const sq=r&&r.results.length?`<div class="mini">${Array.from({length:NH},(_,i)=>`<i class="${r.results[i]?r.results[i].col:d?'x':''}"></i>`).join('')}</div>`:'';
-    const st=d?`<b class="sc">${r.best??scoreOf(r)}</b><span>best score</span>`:ip?`<span>In progress · hand ${r.results.length+1} of ${NH}</span>`:'<span>Not played yet</span>';
-    return `<div class="day"><div class="dt"><b>Daily #${n}</b><span>${dLabel(n)}</span></div><div class="ds">${st}</div>${sq}<button class="go ${d?'alt':''}" data-day="${n}">${d?'Replay':ip?'Continue':'Play'}</button></div>`}).join('')
+    const st=d?`<b class="sc">${r.best??scoreOf(r)}</b><span>best score</span>`:ip?`<span>In progress · hand ${r.results.length+1} of ${NH}</span>`:lock?'<span>Included with Pro</span>':'<span>Not played yet</span>';
+    return `<div class="day ${lock?'lk':''}"><div class="dt"><b>Daily #${n}</b><span>${dLabel(n)}</span></div><div class="ds">${st}</div>${sq}<button class="go ${d||lock?'alt':''}" data-day="${n}">${lock?'Unlock with Pro':d?'Replay':ip?'Continue':'Play'}</button></div>`}).join('')
     :'<p class="muted">No past deals yet. Come back tomorrow and today\'s deal will be here.</p>';
 }
 function playDay(n){
+  if(!isPro()&&n<dayNo-FREE_ARCH)return openPay(`Daily #${n} is part of the full archive.`);
   const r=store.runs[keyOf(dateOf(n))];
   if(r&&doneOf(r)){const b=r.best;store.runs[r.key]={...fresh(n),best:b};save(store)}
-  setRun(n);$('arch').hidden=true;$('intro').hidden=true;$('game').hidden=false;scrollTo(0,0);newHand(false);
+  setRun(n);show('game');newHand(false);
 }
 const RANKS=[['Straight flush',[48,44,40,36,32]],['Four of a kind',[49,50,51,48,8]],['Full house',[45,46,47,25,26]],['Flush',[49,37,29,21,5]],['Straight',[39,34,29,24,23]],['Three of a kind',[33,34,35,51,6]],['Two pair',[41,42,13,14,48]],['One pair',[49,50,37,22,9]],['High card',[49,38,26,17,4]]];
 function start(){
@@ -698,42 +824,52 @@ function start(){
   showIntro();
 }
 function showIntro(){
-  $('intro').hidden=false;$('game').hidden=true;
-  arch(false);
-  const T=getRun(dayNo),n=T.results.length,onT=isToday();
-  $('enter').textContent=onT&&g&&!g.done?(practice?'Back to the practice hand':`Back to hand ${n+1}`):doneOf(T)?"See today's result":n?`Continue: hand ${n+1} of ${NH}`:"Start today's deal";
-  if(!onT)setRun(dayNo);
+  show('intro');
+  const T=getRun(dayNo),n=T.results.length,onT=run&&isToday();
+  $('enter').textContent=onT&&g&&!g.done&&!practice?`Back to hand ${n+1}`:doneOf(T)?"See today's result":n?`Continue: hand ${n+1} of ${NH}`:"Start today's deal";
+  if(!onT||practice)setRun(dayNo);
   $('prog').innerHTML=progHTML(-1);
   $('sub').textContent=`Daily #${dayNo} · ${today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${n&&!doneOf(T)?` · your stack ${bb(T.stacks[0])} coins`:''}`;
-  scrollTo(0,0);
 }
 function enter(prac){
-  $('intro').hidden=true;$('arch').hidden=true;$('game').hidden=false;scrollTo(0,0);
+  if(!isToday())setRun(dayNo);
+  show('game');
   if(prac)return newHand(true);
   if(!g||(g.done&&!dayDone()))return dayDone()?newHand(true):newHand(false);
-  if(g.done&&practice&&dayDone()&&!review)return newHand(true);
   render();
 }
-
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)hero(+b.dataset.k)});
 $('side').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.g){gpick=t.dataset.g;renderSide();return}
+  if(t.id==='glock'&&gpick&&K()==='duel'&&!run.guess){run.guess=gpick;save(store);renderSide();return}
   if(t.id==='next')newHand(false);
   if(t.id==='apause'){autoPaused=!autoPaused;t.textContent=autoPaused?'Resume':'Pause';const nb=$('next');if(nb&&autoPaused)nb.textContent='Next hand (paused)'}
+  if(t.id==='cashout')cashOut();
   if(t.id==='prac')newHand(true);
   if(t.id==='toarch')arch(true);
-  if(t.id==='totoday'){setRun(dayNo);enter(false)}
+  if(t.id==='tomodes')modes();
+  if(t.id==='newrand'){store.rand=null;startRandom()}
+  if(t.id==='newmara'){store.mara=null;startMara()}
+  if(t.id==='newduel'){store.duel=null;gpick=null;startDuel()}
+  if(t.id==='totoday')enter(false);
   if(t.id==='copy'){try{await navigator.clipboard.writeText($('share').textContent);t.textContent='Copied'}catch(err){t.textContent='Select the text above to copy'}}
 });
+$('mcards').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
+  if(m==='daily')enter(false);if(m==='prac')enter(true);if(m==='arch')arch(true);if(m==='rand')startRandom();if(m==='mara')startMara();if(m==='duel'){gpick=null;startDuel()}});
+$('modes').addEventListener('click',e=>{if(e.target.closest('#getpro'))openPay()});
+$('pay').addEventListener('click',e=>{if(e.target.id==='pay'||e.target.closest('#pclose'))closePay()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pay').hidden)closePay()});
 addEventListener('resize',()=>g&&!$('game').hidden&&renderTable());
 $('rules').addEventListener('click',showIntro);
-$('archbtn').addEventListener('click',()=>arch(true));
+$('modesbtn').addEventListener('click',modes);
 $('days').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(b)playDay(+b.dataset.day)});
-$('archback').addEventListener('click',showIntro);
+$('archback').addEventListener('click',modes);
 sndBtn();
 $('snd').addEventListener('click',()=>{sndOn=!sndOn;try{localStorage.setItem('tenhand-sound',sndOn?'on':'off')}catch(e){}sndBtn();if(sndOn){unlock();SND.chips(2)}});
 $('enter').addEventListener('click',()=>enter(false));
 $('prac2').addEventListener('click',()=>enter(true));
+$('more').addEventListener('click',modes);
 start();
 })();
 </script>
