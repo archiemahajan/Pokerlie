@@ -474,7 +474,7 @@ const sgn=x=>(x>0?'+':x<0?'−':'')+fmt(Math.abs(x));
 const LS='tenhand-v3';
 const load=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}};
 const save=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
-const keyOf=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,dateOf=n=>new Date(2026,11,n);
+const keyOf=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,dateOf=n=>new Date(2026,10,20+n); // Daily #1 = 21 Nov 2026
 const today=new Date(),dk=keyOf(today);
 const dayNo=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-dateOf(1))/864e5)+1;
 const PRO_LOCK=false; // flip on once payments exist: archive becomes Pro-only
@@ -482,7 +482,7 @@ let shownNb=0,store=load(),g=null,practice=false,decs=[],acts=[],log=[],busy=fal
 const TURN=30000,AUTO=20000;let heroLeft=null,autoLeft=null,autoPaused=false,touts=[],lastT=Date.now();
 if(!store.runs)store={streak:0,last:'',runs:{}};
 const fresh=n=>({n,hs:{R:0,D:0},key:keyOf(dateOf(n)),results:[],stacks:Array(6).fill(STACK),over:false,end:'',best:null});
-function getRun(n){const k=keyOf(dateOf(n));let r=store.runs[k];if(!r||!Array.isArray(r.stacks))r=store.runs[k]=fresh(n);return r}
+function getRun(n){const k=keyOf(dateOf(n));let r=store.runs[k];if(!r||!Array.isArray(r.stacks))r=store.runs[k]=fresh(n);r.n=n;if(!r.hs)r.hs={R:0,D:0};return r}
 let run=getRun(dayNo),LU=lineup('d'+run.key);
 function setRun(n){run=getRun(n);LU=lineup('d'+run.key);g=null;review=null;practice=false}
 const isToday=()=>run.n===dayNo;
