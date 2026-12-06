@@ -66,8 +66,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <h2>Eight hands. Five bots. One stack to protect.</h2>
     <p class="lead">Every day Pokerlie deals the same eight hands of No-Limit Texas Hold'em to every player. Your opponents are bots, each with its own personality. Read them, take their coins, and don't go broke.</p>
     <div class="steps">
-      <div><span class="cd s0"><i>♠</i></span><b>Sit down with 2,000 coins</b><span>Six-handed table, blinds 10 and 20. Your coins carry over from hand to hand all day. Lose them all and your day is over. A fresh 2,000 arrives tomorrow.</span></div>
-      <div><span class="cd s1"><i>♥</i></span><b>Read the bots</b><span>Five of twelve bots are drawn at random each day and play all eight hands, and their coins carry over too. A bot that goes broke leaves the table. You only see the cards that reach a showdown, and every bot's style is revealed after the last hand.</span></div>
+      <div><span class="cd s0"><i>♠</i></span><b>Sit down with 2,000 coins</b><span>Six-handed table, blinds 10 and 20. Your coins carry over from hand to hand all day. Lose them all and your day is over. You get 30 seconds per decision; if time runs out, the game checks or folds for you.</span></div>
+      <div><span class="cd s1"><i>♥</i></span><b>Read the bots</b><span>Five of twelve bots are drawn at random each day and play all eight hands, and their coins carry over too. A bot that goes broke leaves the table. They read you too: raise too often and they start calling and re-raising. You only see cards that reach a showdown, and every bot's style is revealed after the last hand.</span></div>
       <div><span class="cd s2"><i>♦</i></span><b>Get graded, not lucky</b><span>Each decision is rated by the coins it is expected to win against the bots actually at the table: Best +10, Close +5, Mistake −5. A bad beat can't ruin a good decision.</span></div>
       <div><span class="cd s3"><i>♣</i></span><b>Score and share</b><span>Your score is your decision points plus your final coins ÷ 20, so finishing with 2,000 coins adds 100 and busting adds 0. Share your colour grid without spoiling the cards.</span></div>
     </div>
@@ -149,6 +149,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .bar button.allin{background:var(--acc);border-color:var(--acc);color:#fff}
 .bar button:hover{transform:translateY(-1px)}
 .bar .st{color:var(--mut);font-size:15px}
+.tmr{flex-basis:100%;display:flex;align-items:center;gap:10px}
+.tt{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#tbar{display:block;height:100%;background:var(--rim);transition:width .25s linear}
+#tbar.low{background:var(--acc)}
+#tsec{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;min-width:3ch}
+.rd{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:10px;font-size:14px}
+.rd span{color:var(--mut)}.rd b{white-space:nowrap}
+.mt{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.mt i{display:block;height:100%;background:linear-gradient(90deg,var(--rim),var(--acc))}
 .log{margin-top:14px;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px}
 .log b{color:var(--ink);font-weight:600}
 .log .sh{flex-basis:100%;color:var(--ink);font-weight:600;margin-top:4px}
@@ -291,10 +300,12 @@ const STY={
   bully:{name:'The Bully',blurb:'Fires big bets whenever checked to, but folds when someone fights back.',v:.35,p:.3,k:.4,val:.45,bl:.4,cb:.3,cf:1.25,rt:.85,br:.04,trap:0,open:3,bs:.9}
 };
 const sig=x=>1/(1+Math.exp(-x)),TT=.035;
+// how aggressive the bots think you are: 0 (normal) .. 1 (raises constantly)
+const heatOf=s=>Math.max(0,Math.min(1,((s.R+1.2)/(s.D+6)-.2)/.4));
 function policy(st,f){
-  let F=0,C=0,R=0;
+  let F=0,C=0,R=0;const h=f.hh||0;
   if(f.pre){
-    const n=f.rc+(f.toCall>25*BB?1:0),cont=1-st.v*st.k**n,rais=1-st.p*(st.k*.8)**n;
+    const n=f.rc+(f.toCall>25*BB?1-h:0)-(f.rc>0?.9*h:0),cont=1-st.v*st.k**n,rais=1-st.p*(st.k*.8)**n;
     const pr=sig((f.s-rais)/TT),pc=Math.max(pr,sig((f.s-cont)/TT));
     R=pr;C=pc-pr;F=1-pc;
     if(st.trap&&f.s>.93){const m=R*st.trap;R-=m;C+=m}
@@ -303,9 +314,9 @@ function policy(st,f){
     let vb=sig((f.s-st.val)/TT);if(st.trap&&f.s>.8&&!f.river)vb*=1-st.trap;
     R=vb+(1-vb)*st.bl*(f.s<.45?1:.4);C=1-R;
   }else{
-    const po=f.toCall/(f.pot+f.toCall),pc=sig((f.s-(st.cb+po*st.cf))/TT);
-    const ps=sig((f.s-(st.rt-(st.trap&&f.river?.08:0)))/TT);
-    R=Math.min(.95,ps+st.br*(1-pc));C=(1-R)*pc;F=(1-R)*(1-pc);
+    const po=f.toCall/(f.pot+f.toCall),pc=sig((f.s-(st.cb+po*st.cf)*(1-.45*h))/TT);
+    const ps=sig((f.s-(st.rt-(st.trap&&f.river?.08:0)-.1*h))/TT);
+    R=Math.min(.95,ps+(st.br+.12*h)*(1-pc));C=(1-R)*pc;F=(1-R)*(1-pc);
   }
   if(!f.canRaise){C+=R;R=0}
   const e=.015;F=f.toCall>0?Math.max(F,e):0;C=Math.max(C,e);R=f.canRaise?Math.max(R,e):0;
@@ -315,17 +326,17 @@ function policy(st,f){
 // ---- game ----
 const pot=g=>g.p.reduce((a,P)=>a+P.total,0);
 function commit(P,amt){amt=Math.min(amt,P.stack);P.stack-=amt;P.bet+=amt;P.total+=amt;if(P.stack===0)P.allin=true}
-function mkHand(seed,btn,styles,names,stacks){
+function mkHand(seed,btn,styles,names,stacks,hstats){
   const r=mul(hs(seed)),deck=shuf([...Array(52).keys()],r);stacks=stacks||Array(6).fill(STACK);
   const p=[];for(let i=0;i<6;i++){const s=stacks[i];p.push({nm:i?names[i-1]:'You',st:i?styles[i-1]:null,stack:s,hole:[deck[2*i],deck[2*i+1]],bet:0,total:0,fold:s<=0,out:s<=0,allin:false,acted:false})}
   const nx=i=>{for(let k=1;k<=6;k++){const j=(i+k)%6;if(!p[j].out)return j}return i};
   if(p[btn].out)btn=nx(btn);
   const nA=p.filter(P=>!P.out).length,sb=nA===2?btn:nx(btn),bb=nx(sb);
-  const g={seed,p,btn,board:deck.slice(12,17),street:0,curBet:BB,lastRaise:BB,rc:0,hist:[],done:false,sd:false,won:null,cur:bb};
+  const g={seed,p,btn,board:deck.slice(12,17),street:0,curBet:BB,lastRaise:BB,rc:0,hist:[],done:false,sd:false,won:null,cur:bb,agg:null,hs:{R:(hstats||{}).R||0,D:(hstats||{}).D||0}};
   commit(p[sb],SB);commit(p[bb],BB);advance(g);
   return g;
 }
-function feat(g,i,s){const P=g.p[i],toCall=Math.min(g.curBet-P.bet,P.stack);return{pre:g.street===0,s,toCall,pot:pot(g),rc:g.rc,river:g.street===3,canRaise:P.stack>toCall&&g.rc<4}}
+function feat(g,i,s){const P=g.p[i],toCall=Math.min(g.curBet-P.bet,P.stack);return{hh:g.agg===0&&i!==0?heatOf(g.hs):0,pre:g.street===0,s,toCall,pot:pot(g),rc:g.rc,river:g.street===3,canRaise:P.stack>toCall&&g.rc<4}}
 function sOf(g,i,h){h=h||g.p[i].hole;return g.street===0?pct(h[0],h[1]):post(h,g.board.slice(0,NB[g.street]))}
 const stOf=(g,i)=>i===0?STY.tag:STY[g.p[i].st];
 function botSize(g,i,st,s){
@@ -343,17 +354,18 @@ function choose(g,i,r){
 }
 function apply(g,a){
   const i=g.cur,P=g.p[i],toCall=Math.min(g.curBet-P.bet,P.stack),cr=P.stack>toCall&&g.rc<4;
-  g.hist.push({i,st:g.street,toCall,pot:pot(g),rc:g.rc,cr,t:a.t});
+  g.hist.push({i,st:g.street,toCall,pot:pot(g),rc:g.rc,cr,t:a.t,hh:g.agg===0&&i!==0?heatOf(g.hs):0});
+  if(i===0){g.hs.D++;if(a.t==='r')g.hs.R++}
   if(a.t==='f')P.fold=true;
   else if(a.t==='c')commit(P,toCall);
   else{const to=Math.min(a.to,P.bet+P.stack);if(to-g.curBet>=g.lastRaise)g.lastRaise=to-g.curBet;commit(P,to-P.bet);
-    if(P.bet>g.curBet){g.curBet=P.bet;g.rc++;for(const Q of g.p)if(Q!==P)Q.acted=false}}
+    if(P.bet>g.curBet){g.curBet=P.bet;g.rc++;g.agg=i;for(const Q of g.p)if(Q!==P)Q.acted=false}}
   P.acted=true;advance(g);
 }
 function advance(g){
   if(g.p.filter(P=>!P.fold).length===1)return finish(g);
   for(let k=1;k<=6;k++){const j=(g.cur+k)%6,Q=g.p[j];if(Q.fold||Q.allin)continue;if(!Q.acted||Q.bet<g.curBet){g.cur=j;return}}
-  for(const Q of g.p){Q.bet=0;Q.acted=false}g.curBet=0;g.lastRaise=BB;g.rc=0;
+  for(const Q of g.p){Q.bet=0;Q.acted=false}g.curBet=0;g.lastRaise=BB;g.rc=0;g.agg=null;
   if(g.street===3||g.p.filter(Q=>!Q.fold&&!Q.allin).length<2)return showdown(g);
   g.street++;
   for(let k=1;k<=6;k++){const j=(g.btn+k)%6,Q=g.p[j];if(!Q.fold&&!Q.allin){g.cur=j;return}}
@@ -397,7 +409,7 @@ function grade(g,opts,ci){
     const d=unk.slice();for(let k=0;k<10;k++){const j=k+Math.floor(r()*(d.length-k));[d[k],d[j]]=[d[j],d[k]]}
     const hands=[null];for(let i=1;i<6;i++)hands.push([d[2*i-2],d[2*i-1]]);
     let w=1;for(const e of bh){const h=hands[e.i],s=e.st===0?pct(h[0],h[1]):post(h,vis.slice(0,NB[e.st]));
-      w*=policy(STY[g.p[e.i].st],{pre:e.st===0,s,toCall:e.toCall,pot:e.pot,rc:e.rc,river:e.st===3,canRaise:e.cr})[e.t==='f'?0:e.t==='c'?1:2]}
+      w*=policy(STY[g.p[e.i].st],{hh:e.hh,pre:e.st===0,s,toCall:e.toCall,pot:e.pot,rc:e.rc,river:e.st===3,canRaise:e.cr})[e.t==='f'?0:e.t==='c'?1:2]}
     C.push({hands,rest:d.slice(10)});W.push(w);
   }
   const tot=W.reduce((a,b)=>a+b,0),N=220,S=[];
@@ -424,14 +436,14 @@ function grade(g,opts,ci){
 // ---- daily deal: curated so most hands give you something to play ----
 const NAMES=['Ava','Bo','Cyra','Dev','Eli','Faye','Gus','Hana','Ivo','Jun','Kit','Lena','Milo','Nia','Omar','Pia','Quinn','Rafa','Sana','Teo','Uma','Vik','Wren','Yara','Zane'];
 function lineup(seed){const r=mul(hs(seed+'L'));return{styles:shuf(Object.keys(STY),r).slice(0,5),names:shuf(NAMES.slice(),r).slice(0,5)}}
-function dealHand(seedBase,idx,btn,curate,lu,stacks){
+function dealHand(seedBase,idx,btn,curate,lu,stacks,hstats){
   lu=lu||lineup(seedBase);
   for(let a=0;a<60;a++){
-    const g=mkHand(seedBase+'#'+idx+'#'+a,btn,lu.styles,lu.names,stacks),h=g.p[0].hole;
+    const g=mkHand(seedBase+'#'+idx+'#'+a,btn,lu.styles,lu.names,stacks,hstats),h=g.p[0].hole;
     if(!curate||idx===2||idx===6||pct(h[0],h[1])>=.45||a===59)return g;
   }
 }
-if(typeof module!=='undefined')module.exports={BB,STACK,NB,STY,mkHand,dealHand,lineup,apply,choose,heroOpts,grade,ev,cat,pct,post,mul,hs,pot,cardTxt};
+if(typeof module!=='undefined')module.exports={heatOf,BB,STACK,NB,STY,mkHand,dealHand,lineup,apply,choose,heroOpts,grade,ev,cat,pct,post,mul,hs,pot,cardTxt};
 
 // ---- sound: soft, synthesized, no files ----
 let AC=null,NOISE=null,sndOn=(()=>{try{return localStorage.getItem('tenhand-sound')!=='off'}catch(e){return true}})();
@@ -467,8 +479,9 @@ const today=new Date(),dk=keyOf(today);
 const dayNo=Math.round((new Date(today.getFullYear(),today.getMonth(),today.getDate())-dateOf(1))/864e5)+1;
 const PRO_LOCK=false; // flip on once payments exist: archive becomes Pro-only
 let shownNb=0,store=load(),g=null,practice=false,decs=[],acts=[],log=[],busy=false,review=null,startStacks=null;
+const TURN=30000,AUTO=20000;let heroLeft=null,autoLeft=null,autoPaused=false,touts=[],lastT=Date.now();
 if(!store.runs)store={streak:0,last:'',runs:{}};
-const fresh=n=>({n,key:keyOf(dateOf(n)),results:[],stacks:Array(6).fill(STACK),over:false,end:'',best:null});
+const fresh=n=>({n,hs:{R:0,D:0},key:keyOf(dateOf(n)),results:[],stacks:Array(6).fill(STACK),over:false,end:'',best:null});
 function getRun(n){const k=keyOf(dateOf(n));let r=store.runs[k];if(!r||!Array.isArray(r.stacks))r=store.runs[k]=fresh(n);return r}
 let run=getRun(dayNo),LU=lineup('d'+run.key);
 function setRun(n){run=getRun(n);LU=lineup('d'+run.key);g=null;review=null;practice=false}
@@ -483,15 +496,16 @@ const dLabel=n=>dateOf(n).toLocaleDateString('en-GB',{weekday:'short',day:'numer
 const showStyles=()=>practice?g&&g.done:dayDone();
 
 function newHand(prac){
-  practice=prac;review=null;decs=[];acts=Array(6).fill(null);log=[];busy=false;shownNb=0;
+  practice=prac;review=null;decs=[];acts=Array(6).fill(null);log=[];busy=false;shownNb=0;heroLeft=null;autoLeft=null;autoPaused=false;touts=[];
   if(prac){const s='p'+Date.now()+Math.random();g=dealHand(s,0,Math.floor(Math.random()*6),true,lineup(s),null)}
-  else{const i=results().length;g=dealHand('d'+run.key,i,(hs(run.key)+i)%6,true,LU,run.stacks)}
+  else{const i=results().length;g=dealHand('d'+run.key,i,(hs(run.key)+i)%6,true,LU,run.stacks,run.hs)}
   startStacks=g.p.map(P=>P.stack+P.total);
   SND.shuffle();
   log.push({sh:'Preflop'});
   render();step();
 }
 
+const you=t=>t.replace(/^(folds|checks|calls|bets|raises)/,m=>m.slice(0,-1));
 function doAct(a){
   const i=g.cur,P=g.p[i],tc=Math.min(g.curBet-P.bet,P.stack),cb=g.curBet,st=g.street;
   const to=a.t==='r'?Math.min(a.to,P.bet+P.stack):0;
@@ -499,14 +513,14 @@ function doAct(a){
   let txt=a.t==='f'?'folds':a.t==='c'?(tc>0?'calls '+bb(tc):'checks'):(cb===0&&st>0?'bets ':'raises to ')+bb(to);
   if(P.allin&&a.t!=='f')txt+=' (all-in)';
   if(a.t==='r')SND.chips(P.allin?6:3);else if(a.t==='c'&&tc>0)SND.chips(P.allin?6:2);
-  acts[i]={t:a.t,txt};log.push({who:P.nm,txt});
+  acts[i]={t:a.t,txt};log.push({who:P.nm,txt:i===0?you(txt):txt});
   if(!g.done&&g.street!==st)SND.snap(g.street===1?3:1,.15);
   if(g.done&&g.sd&&st<3)SND.snap(5-NB[st],.15);
   if(!g.done&&g.street!==st){acts=acts.map(x=>x&&x.t==='f'?x:null);log.push({sh:STN[g.street],cards:g.board.slice(0,NB[g.street])})}
   if(g.done){
     if(g.sd&&st<3)log.push({sh:'Board',cards:g.board});
-    if(g.sd)g.p.forEach(P=>{if(!P.fold)log.push({who:P.nm,txt:'shows '+P.hole.map(cardTxt).join(' ')})});
-    g.won.forEach((w,j)=>{if(w>0){const p=g.p[j];log.push({who:p.nm,txt:`wins ${bb(w)}`+(g.sd?' with '+HN[cat(ev(p.hole.concat(g.board)))]:'')})}});
+    if(g.sd)g.p.forEach((P,j)=>{if(!P.fold)log.push({who:P.nm,txt:(j?'shows ':'show ')+P.hole.map(cardTxt).join(' ')})});
+    g.won.forEach((w,j)=>{if(w>0){const p=g.p[j];log.push({who:p.nm,txt:`${j?'wins':'win'} ${bb(w)}`+(g.sd?' with '+HN[cat(ev(p.hole.concat(g.board)))]:'')})}});
   }
 }
 
@@ -514,13 +528,36 @@ function step(){
   if(g.done)return endHand();
   if(g.p[0].fold){while(!g.done)doAct(choose(g,g.cur,mul(hs(g.seed+'A'+g.hist.length))));return endHand()}
   render();
-  if(g.cur===0){SND.turn(g.hist.length?.25:.75);return}
+  if(g.cur===0){heroLeft=TURN;SND.turn(g.hist.length?.25:.75);return}
   setTimeout(()=>{doAct(choose(g,g.cur,mul(hs(g.seed+'A'+g.hist.length))));step()},g.p[0].allin?380:560);
 }
 
+function timeout(){
+  heroLeft=null;const o=heroOpts(g),a=o.find(x=>x.l==='Check')||o.find(x=>x.t==='f');
+  touts.push({street:g.street,act:a.t==='f'?'folded':'checked'});
+  log.push({who:'You',txt:'ran out of time'});doAct(a);step();
+}
+function tick(){
+  const now=Date.now(),dt=Math.min(1000,now-lastT);lastT=now;
+  if(!g||$('game').hidden)return;
+  if(heroLeft!=null&&!busy&&!g.done&&g.cur===0){
+    heroLeft-=dt;const bar=$('tbar'),ts=$('tsec');
+    if(bar){bar.style.width=Math.max(0,heroLeft/TURN*100)+'%';bar.classList.toggle('low',heroLeft<10000)}
+    if(ts)ts.textContent=Math.max(0,Math.ceil(heroLeft/1000))+'s';
+    if(heroLeft<=0)timeout();
+  }
+  if(autoLeft!=null&&!autoPaused&&!document.hidden){
+    autoLeft-=dt;const b=$('next');if(b)b.textContent=`Next hand in ${Math.max(0,Math.ceil(autoLeft/1000))}s`;
+    if(autoLeft<=0){autoLeft=null;newHand(false)}
+  }
+}
+setInterval(tick,250);
+const READS=[[.15,'Solid'],[.45,'Active'],[.8,'Aggressive'],[2,'Raising machine']];
+function readHTML(){const h=heatOf(g.hs),l=READS.find(x=>h<x[0])[1];
+  return `<div class="rd"><span>How the bots read you</span><div class="mt"><i style="width:${Math.max(4,h*100)}%"></i></div><b>${l}</b></div>`}
 function hero(k){
   if(busy||g.done||g.cur!==0)return;
-  busy=true;render();
+  heroLeft=null;busy=true;render();
   setTimeout(()=>{
     const o=heroOpts(g),gr=grade(g,o,k);
     decs.push({street:g.street,board:g.board.slice(0,NB[g.street]),opts:o.map(x=>x.l),k,...gr});
@@ -532,10 +569,11 @@ function endHand(){
   const net=C(g.p[0].stack-startStacks[0]),pts=decs.reduce((a,d)=>a+PTS[d.gr],0);
   const acc=decs.length?decs.reduce((a,d)=>a+(d.gr==='g'?1:d.gr==='y'?.5:0),0)/decs.length:1;
   const col=acc>=.85?'g':acc>=.55?'y':'r',cnt=k=>decs.filter(d=>d.gr===k).length;
-  review={net,pts,acc,col,decs};
+  review={net,pts,acc,col,decs,touts};
+  if(!practice&&!(run.over||run.results.length+1>=NH)&&g.p[0].stack>0&&g.p.slice(1).some(P=>P.stack>0)){autoLeft=AUTO;autoPaused=false}
   if(!practice){
     run.results.push({net,pts,col,b:cnt('g'),c:cnt('y'),m:cnt('r')});
-    run.stacks=g.p.map(P=>P.stack);
+    run.stacks=g.p.map(P=>P.stack);run.hs=g.hs;
     if(run.stacks[0]<=0){run.over=true;run.end='bust'}
     else if(run.stacks.slice(1).every(s=>s<=0)){run.over=true;run.end='cleared'}
     if(dayDone())run.best=Math.max(run.best??-1e9,scoreOf(run));
@@ -583,7 +621,8 @@ function renderBar(){
   if(g.done){b.innerHTML=`<span class="st">Hand over. Review it ${matchMedia('(max-width:900px)').matches?'below':'on the right'}.</span>`;return}
   if(busy){b.innerHTML='<span class="st">Grading your decision…</span>';return}
   if(g.cur!==0){b.innerHTML=`<span class="st">${esc(g.p[g.cur].nm)} is thinking…</span>`;return}
-  b.innerHTML=heroOpts(g).map((o,k)=>`<button data-k="${k}" class="${o.t==='c'?'call':o.t==='r'?(o.l.startsWith('All')?'allin':'raise'):''}">${esc(o.l)}</button>`).join('');
+  const left=heroLeft??TURN;
+  b.innerHTML=`<div class="tmr"><div class="tt"><i id="tbar" class="${left<10000?'low':''}" style="width:${Math.max(0,left/TURN*100)}%"></i></div><span id="tsec">${Math.max(0,Math.ceil(left/1000))}s</span></div>`+heroOpts(g).map((o,k)=>`<button data-k="${k}" class="${o.t==='c'?'call':o.t==='r'?(o.l.startsWith('All')?'allin':'raise'):''}">${esc(o.l)}</button>`).join('');
 }
 
 function renderLog(){
@@ -606,7 +645,6 @@ function summaryHTML(){
   <div class="kv"><div><b>${pts}</b><span>decision points</span></div><div><b>+${bonus}</b><span>stack bonus</span></div><div><b>${fmt(fin)}</b><span>final coins</span></div></div>
   <p class="muted">${B} Best · ${Cl} Close · ${M} Mistake${M===1?'':'s'}${isToday()?` · ${store.streak||1} day streak`:` · best ${run.best??tot}`}</p>
   <div class="grid10">${Array.from({length:NH},(_,i)=>`<i class="${r[i]?r[i].col:'x'}"></i>`).join('')}</div>
-  <h3>${isToday()?"Today's":'That day\'s'} opponents</h3>${botsHTML(run.stacks,true)}
   <pre id="share">${esc(share)}</pre><div class="row"><button class="go alt" id="copy">Copy result</button>${isToday()?(practice?'':'<button class="go" id="prac">Practice hand</button>'):'<button class="go" id="toarch">Back to archive</button>'}</div>
   <p class="muted">${isToday()?`Next daily deal in ${hh}h ${mm}m.`:`<button class="lnk" id="totoday">Go to today's deal</button>`}</p>`;
 }
@@ -617,15 +655,18 @@ function reviewHTML(){
   const stacks=g.p.map(P=>P.stack),nxt=!practice&&!dayDone();
   return `<div><p class="muted">${practice?'Practice hand':`${isToday()?'':'Archive · '}Hand ${results().length} of ${NH}`}</p><div class="res ${R.net>0?'up':R.net<0?'dn':''}">${R.net>0?'You won':R.net<0?'You lost':'You broke even'} ${R.net?fmt(Math.abs(R.net))+' coins':''}</div></div>
   <div class="kv"><div><b>${R.pts>0?'+':''}${R.pts}</b><span>points this hand</span></div><div><b>${R.decs.length}</b><span>decisions</span></div><div><b>${bb(stacks[0])}</b><span>your coins</span></div></div>
+  ${readHTML()}
+  ${R.touts.map(t=>`<p class="muted">You ran out of time on the ${STN[t.street].toLowerCase()}, so the game ${t.act} for you. Not graded.</p>`).join('')}
   ${R.decs.length?`<h3>Your decisions</h3><p class="muted">Expected coins from each option at that moment, against these exact bots. Best +10, Close +5, Mistake −5.</p>${dec}`:'<p class="muted">You had no decision this hand.</p>'}
   ${practice?`<h3>Who you were up against</h3>${botsHTML(stacks,true)}`:dayDone()?'':`<h3>The table</h3>${botsHTML(stacks,false)}`}
-  ${practice?'<button class="go" id="prac">Another practice hand</button>':nxt?'<button class="go" id="next">Next hand</button>':''}`;
+  ${practice?'<button class="go" id="prac">Another practice hand</button>':nxt?`<div class="row"><button class="go" id="next">${autoLeft!=null?`Next hand in ${Math.ceil(autoLeft/1000)}s`:'Next hand'}</button><button class="go alt" id="apause">${autoPaused?'Resume':'Pause'}</button></div>`:''}`;
 }
 
 function renderSide(){
   let h='';
   if(review)h+=reviewHTML();
   else h+=`<div><p class="muted">${practice?'Practice hand':`Hand ${results().length+1} of ${NH}`}</p><h2>Read the table</h2></div>
+  ${readHTML()}
   <p>${practice?'A one-off hand with fresh stacks and a random lineup. Styles are revealed when it ends.':'The same five bots play all eight hands and every stack carries over. Their styles are revealed after the last hand. Lose all your coins and your day is over.'}</p>
   <details><summary>How scoring works</summary><p>Every decision is graded by expected coins against the bots at the table: Best +10, Close +5, Mistake −5. At the end of the day, your final coins ÷ 20 are added (2,000 coins = 100 points). Bust and the bonus is 0.</p></details>`;
   if(dayDone()&&!practice)h+=`<hr style="border:0;border-top:1px solid var(--line);margin:4px 0">`+summaryHTML();
@@ -678,6 +719,7 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('button[data-k]')
 $('side').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='next')newHand(false);
+  if(t.id==='apause'){autoPaused=!autoPaused;t.textContent=autoPaused?'Resume':'Pause';const nb=$('next');if(nb&&autoPaused)nb.textContent='Next hand (paused)'}
   if(t.id==='prac')newHand(true);
   if(t.id==='toarch')arch(true);
   if(t.id==='totoday'){setRun(dayNo);enter(false)}
