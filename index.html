@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pokerlie</title>
+<meta name="description" content="Daily poker puzzle: eight hands of No-Limit Hold'em against five bots, same deal for everyone. Free to play, play coins only.">
+<meta property="og:title" content="Pokerlie: daily poker against bots">
+<meta property="og:description" content="Eight hands a day. Five bots with hidden styles. Same deal for everyone. Free, play coins only.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1d8656">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -159,7 +164,7 @@ body.at-home .top{display:none}
       <div><span class="cd s3"><i>♣</i></span><b>Score and share</b><span>Your score is your decision points plus your final coins ÷ 20, so finishing with 2,000 coins adds 100 and busting adds 0. Share your colour grid without spoiling the cards.</span></div>
     </div>
     <div class="cta"><button class="go" id="enter">Start today's deal</button><button class="go alt" id="prac2">Practice hand</button><button class="go alt" id="more">More modes</button></div>
-    <p class="fine">Play coins only. No real money, no prizes, nothing to cash out. A new deal arrives at midnight. Pokerlie Pro ($5 one-time) adds the full archive, Unlimited and 1v1 matches.</p>
+    <p class="fine">Play coins only. No real money, no prizes, nothing to cash out. A new deal arrives at midnight. Pokerlie Pro ($5 one-time) removes ads and adds the full archive, Unlimited and 1v1 matches.</p>
   </div>
   <div>
     <h3>Five of these twelve sit with you each day</h3>
@@ -222,7 +227,7 @@ body.at-home .top{display:none}
   <h2 id="ptitle">Pokerlie Pro</h2>
   <p class="muted" id="pwhy"></p>
   <div class="price"><b>$5</b><span>one-time, yours to keep · ₹449 in India</span></div>
-  <ul class="pf"><li><b>Full archive:</b> every past daily deal</li><li><b>Unlimited:</b> random days and endless tables, as many as you like</li><li><b>1v1 mystery matches:</b> no daily limit</li></ul>
+  <ul class="pf"><li><b>No ads</b> anywhere in the game</li><li><b>Full archive:</b> every past daily deal</li><li><b>Unlimited:</b> random days and endless tables, as many as you like</li><li><b>1v1 mystery matches:</b> no daily limit</li></ul>
   <div class="row"><button class="go" disabled>Pay ₹449 with UPI or card</button><button class="go alt" disabled>Pay $5 (international)</button></div>
   <p class="muted">Payments open soon. Until then, free players get the last 3 archive days, 1 Unlimited run and 1 1v1 match every day.</p>
   <p><button class="lnk" id="pclose">Maybe later</button></p>
@@ -887,7 +892,7 @@ function modes(){
     ['Endless table','Unlimited',mr&&!mr.over&&mr.hand?`In progress · hand ${mr.hand+1} · ${fmt(C(mr.stacks[0]))} coins`:`Play until you bust or cash out${M?` · record ${M.hands} hands`:''}`,left('unl'),mr&&!mr.over&&mr.hand?'Continue':'Play','mara'],
     ['1v1 mystery match','Heads-up',dr&&!dr.over&&dr.hand?`In progress vs ${esc(dr.name)} · hand ${dr.hand+1}`:`Beat a hidden bot and guess its style · ${R.w}–${R.l}`,left('duel'),dr&&!dr.over&&dr.hand?'Continue':'Play','duel']];
   $('mcards').innerHTML=cards.map(([n,s,d,b,btn,id])=>`<div class="day"><div class="dt"><b>${n}</b><span class="badge ${b==='Free'||b==='Pro'?'':'tz'}">${b}</span></div><div class="ds"><span>${s}</span></div><p class="mdesc">${d}</p><button class="go ${id==='daily'?'':'alt'}" data-m="${id}">${btn}</button></div>`).join('');
-  $('prorow').innerHTML=pro?'<p class="muted">You have Pokerlie Pro. Thanks for supporting the game.</p>':`<div class="probar"><div><b>Pokerlie Pro · ${PRICE_USD} one-time</b><span>${PRICE_INR} in India. Full archive, unlimited random days and endless tables, unlimited 1v1.</span></div><button class="go" id="getpro">Get Pro</button></div>`;
+  $('prorow').innerHTML=pro?'<p class="muted">You have Pokerlie Pro. Thanks for supporting the game.</p>':`<div class="probar"><div><b>Pokerlie Pro · ${PRICE_USD} one-time</b><span>${PRICE_INR} in India. No ads, full archive, unlimited random days and endless tables, unlimited 1v1.</span></div><button class="go" id="getpro">Get Pro</button></div>`;
 }
 
 function arch(showIt){
@@ -942,12 +947,12 @@ function proPage(){
   <div class="cols"><div>
    <div class="price"><b>${PRICE_USD}</b><span>one-time · ${PRICE_INR} in India</span></div>
    ${pro?'<p style="margin-top:14px"><b>You have Pro.</b> Thanks for supporting Pokerlie.</p>':`<div class="row" style="margin:16px 0 8px"><button class="go" disabled>Pay ${PRICE_INR} with UPI or card</button><button class="go alt" disabled>Pay ${PRICE_USD} (international)</button></div><p class="muted">Payments open soon. Until then, enjoy the free daily taste of every Pro mode.</p>`}
-   <div class="rec" style="margin-top:20px"><div><b>Full archive</b><span>Every past daily deal, with your best score for each.</span></div><div><b>Unlimited</b><span>Random 8-hand days and the endless table, as often as you like.</span></div><div><b>1v1 mystery matches</b><span>Heads-up against hidden bots, no daily limit.</span></div></div>
+   <div class="rec" style="margin-top:20px"><div><b>No ads</b><span>Play without any ads, on every page and mode.</span></div><div><b>Full archive</b><span>Every past daily deal, with your best score for each.</span></div><div><b>Unlimited</b><span>Random 8-hand days and the endless table, as often as you like.</span></div><div><b>1v1 mystery matches</b><span>Heads-up against hidden bots, no daily limit.</span></div></div>
   </div><div>
    <h3>Free vs Pro</h3><table class="cmp"><thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead><tbody>
     <tr><td>Daily deal</td><td class="y">Yes</td><td class="y">Yes</td></tr><tr><td>Practice hands</td><td class="y">Yes</td><td class="y">Yes</td></tr>
     <tr><td>Archive</td><td>Last ${FREE_ARCH} days</td><td class="y">Every day</td></tr><tr><td>Unlimited runs</td><td>1 a day</td><td class="y">No limit</td></tr>
-    <tr><td>1v1 matches</td><td>1 a day</td><td class="y">No limit</td></tr></tbody></table>
+    <tr><td>1v1 matches</td><td>1 a day</td><td class="y">No limit</td></tr><tr><td>Ads</td><td>Light ads (coming later)</td><td class="y">None</td></tr></tbody></table>
    <h3 style="margin-top:24px">Questions</h3><div class="faq">
     <div><b>Is this gambling?</b><p>No. Pokerlie uses play coins only. Coins can't be bought, sold or cashed out, and there are no prizes. Pro pays for access to more game modes, nothing else.</p></div>
     <div><b>Is it a subscription?</b><p>No. You pay once and keep Pro.</p></div>
@@ -958,7 +963,7 @@ const DOCS={
  terms:['Terms of use',`<p>By using Pokerlie you agree to these terms.</p>
   <h3>The game</h3><p>Pokerlie is a free online social game of No-Limit Texas Hold'em played against computer opponents for entertainment and skill development. It is not gambling.</p>
   <h3>Play coins</h3><p>Coins in Pokerlie have no monetary value. They cannot be purchased, sold, transferred, exchanged or withdrawn, and they are never awarded as prizes. Scores and leaderboards carry no prizes of any kind.</p>
-  <h3>Pokerlie Pro</h3><p>Pro is a one-time payment for access to extra game modes (the full archive, Unlimited and 1v1 matches). It is not a stake or a wager and does not change the value of coins.</p>
+  <h3>Pokerlie Pro</h3><p>Pro is a one-time payment that removes ads and gives access to extra game modes (the full archive, Unlimited and 1v1 matches). It is not a stake or a wager and does not change the value of coins.</p>
   <h3>Fair use</h3><p>Don't attempt to disrupt the service, tamper with scores or access Pro without paying. We may suspend access for misuse.</p>
   <h3>No warranty</h3><p>The game is provided as is. We aim to keep it running but can't guarantee it will always be available or error-free.</p>
   <h3>Changes</h3><p>We may update these terms. The date at the top shows the latest version.</p>`],
