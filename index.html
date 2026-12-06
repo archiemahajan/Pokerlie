@@ -658,7 +658,7 @@ function reviewHTML(){
   ${readHTML()}
   ${R.touts.map(t=>`<p class="muted">You ran out of time on the ${STN[t.street].toLowerCase()}, so the game ${t.act} for you. Not graded.</p>`).join('')}
   ${R.decs.length?`<h3>Your decisions</h3><p class="muted">Expected coins from each option at that moment, against these exact bots. Best +10, Close +5, Mistake −5.</p>${dec}`:'<p class="muted">You had no decision this hand.</p>'}
-  ${practice?`<h3>Who you were up against</h3>${botsHTML(stacks,true)}`:dayDone()?'':`<h3>The table</h3>${botsHTML(stacks,false)}`}
+  ${practice?`<h3>Who you were up against</h3>${botsHTML(stacks,true)}`:''}
   ${practice?'<button class="go" id="prac">Another practice hand</button>':nxt?`<div class="row"><button class="go" id="next">${autoLeft!=null?`Next hand in ${Math.ceil(autoLeft/1000)}s`:'Next hand'}</button><button class="go alt" id="apause">${autoPaused?'Resume':'Pause'}</button></div>`:''}`;
 }
 
